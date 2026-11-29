@@ -104,6 +104,12 @@ reading orientation. Switching does a full refresh so no ghost image is left.
 swipe in from the right edge turns to the next page (with Page Touch on); the swipe up from the
 bottom edge (Home) and the physical Back button leave the book as before.
 
+**Long-press rotation.** With the long-press button behaviour set to orientation change, holding
+a page key turns the page once; let go before the next turn. One key steps counter-clockwise and
+the other clockwise through all four orientations. The keys swap previous/next in the upside-down
+and landscape-left orientations, so the turning direction follows the physical key, not its
+current meaning.
+
 **Keyboard.** A tapped key no longer lights up first, so each letter costs one screen refresh; a
 held key still lights up before its long press (alternate characters).
 

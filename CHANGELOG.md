@@ -4,6 +4,16 @@ Changes in AvesO3 for Boox Picco (branch `boox-picco`) on top of [AvesO3](https:
 1.6.0, for the Boox Picco (see `docs/picco.md`). Entries are grouped the way they would be offered
 as pull requests; documentation commits like this file are not part of them.
 
+## Unreleased
+
+Tested on the owner's Picco on 2026-11-29.
+
+### Picco controls
+- Long-press rotation in the EPUB reader (Long-press Buttons: Orientation Change) turns the page
+  once per hold, instead of flipping back and forth until the key is released. (9c4236d8)
+- Each page key steps through all four orientations, one clockwise and one counter-clockwise,
+  instead of toggling between two. (ce29aa77)
+
 ## AvesO3 Picco, first release (2026-11-21)
 
 Firmware version `1.6.0-picco`, released as `AvesO3_Picco.bin` (install: `docs/picco.md`). Everything
