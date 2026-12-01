@@ -292,11 +292,17 @@ int FrontlightPanelActivity::computePanelBottom() const {
   // Tiles are touch targets, so a buttons-only board gets no grid and the
   // sheet is exactly the frontlight controls.
   const int tileCount = mappedInput.hasTouch() ? kTileCount : 0;
-  y += fui::tileGridHeight(static_cast<uint16_t>(tileCount), kTileCols, kTileHeight, kTileGap);
+  y += fui::tileGridHeight(static_cast<uint16_t>(tileCount), static_cast<uint8_t>(tileColumns()), kTileHeight,
+                           kTileGap);
   // The sheet's grabber band: content margin + grabber + air to the edge.
   // buildPanelScreen() feeds the same theme spacings into SheetProps.
   y += tokens.spaceLg + kGrabberHeight + tokens.spaceLg + tokens.spaceMd;
   return y;
+}
+
+// The wide landscape sheet lines all tiles up in one row.
+int FrontlightPanelActivity::tileColumns() const {
+  return renderer.getScreenWidth() > renderer.getScreenHeight() ? kTileCount : kTileCols;
 }
 
 void FrontlightPanelActivity::panelScreen(UiScreen& screen, void* user) {
@@ -408,6 +414,7 @@ void FrontlightPanelActivity::buildPanelScreen(UiScreen& screen) {
     gridProps.items = gridItems;
     gridProps.count = static_cast<uint16_t>(kTileCount);
     gridProps.action = ACTION_TILE;
+    gridProps.columns = static_cast<uint8_t>(tileColumns());
     gridProps.tileHeight = kTileHeight;
     gridProps.gap = kTileGap;
     screen.tileGrid(gridProps);

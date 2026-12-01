@@ -52,6 +52,9 @@ class Activity {
   // transitions so no filesystem code races a raw SD-card owner.
   virtual bool requiresExclusiveStorageLoop() const { return false; }
   virtual bool isReaderActivity() const { return false; }
+  // True for a screen drawn in the orientation of the screen under it instead of the UI
+  // orientation (the control center, so it opens in the reading orientation over a book).
+  virtual bool keepsOrientation() const { return false; }
   // Returns true when the activity schedules its own forced refresh.
   virtual bool handleForcedRefresh() { return false; }
   virtual bool isHomeActivity() const { return false; }

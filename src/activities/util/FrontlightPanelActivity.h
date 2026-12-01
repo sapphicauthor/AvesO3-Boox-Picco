@@ -35,8 +35,9 @@ class FrontlightPanelActivity final : public Activity, private UiAppHost {
   uint8_t touchModeRestore = CrossPointSettings::TOUCH_READER_ON;
   int panelBottom = 0;
 
-  // Quick-setting tiles, in grid order (2 columns): night mode, refresh,
-  // Flip Picco, touch. Fixed set — shown on touch boards, absent elsewhere.
+  // Quick-setting tiles, in grid order (2 columns, one row of 4 in landscape):
+  // night mode, refresh, Flip Picco, touch. Fixed set — shown on touch boards,
+  // absent elsewhere.
   static constexpr int kTileCount = 4;
 
   // fui::SliderRowProps and fui::TileGridProps embed a 324-byte fui::StyleSet,
@@ -64,6 +65,7 @@ class FrontlightPanelActivity final : public Activity, private UiAppHost {
   void addSliderRow(UiScreen& screen, const char* label, uint8_t value, freeink::ui::ActionId sliderAction,
                     freeink::ui::ActionId stepAction, bool showToggle);
   int computePanelBottom() const;
+  int tileColumns() const;
   void adjustBrightness(int delta);
   void adjustWarmth(int delta);
   void toggleLight();
@@ -86,4 +88,6 @@ class FrontlightPanelActivity final : public Activity, private UiAppHost {
   void loop() override;
   void render(RenderLock&&) override;
   bool handleHomeGesture() override;
+  // Opens in the orientation of the screen under it: the reading orientation over a book.
+  bool keepsOrientation() const override { return true; }
 };

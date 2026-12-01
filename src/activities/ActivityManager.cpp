@@ -31,11 +31,13 @@
 
 static portMUX_TYPE activityManagerSpinlock = portMUX_INITIALIZER_UNLOCKED;
 
-// Every non-reader screen is portrait, turned 180 degrees when Flip Picco is on.
+// Every non-reader screen is portrait, turned 180 degrees when Flip Picco is on, except one
+// that keeps the orientation of the screen under it (keepsOrientation()).
 // A reader starts from its own portrait setting; landscape is left for the
 // reader's applyOrientation() so the screen is not turned twice.
-static void applyActivityOrientation(GfxRenderer& renderer, const bool isReader) {
-  if (!isReader) {
+static void applyActivityOrientation(GfxRenderer& renderer, const Activity& activity) {
+  if (activity.keepsOrientation()) return;
+  if (!activity.isReaderActivity()) {
     renderer.setOrientation(SETTINGS.uiOrientation == 1 ? GfxRenderer::Orientation::PortraitInverted
                                                         : GfxRenderer::Orientation::Portrait);
     return;
@@ -82,7 +84,7 @@ void ActivityManager::renderTaskLoop() {
     RenderLock lock;
     if (currentActivity && !renderingSuspended.load()) {
       HalPowerManager::Lock powerLock;  // Ensure we don't go into low-power mode while rendering
-      applyActivityOrientation(renderer, currentActivity->isReaderActivity());
+      applyActivityOrientation(renderer, *currentActivity);
       // Night mode is a global output polarity applied to every activity.
       // The sleep screen forces normal polarity itself (SleepActivity).
       display.setInverted(SETTINGS.screenInverted != 0);
@@ -221,7 +223,7 @@ void ActivityManager::loop() {
       }
       pendingAction = PendingAction::None;
       currentActivity = std::move(pendingActivity);
-      applyActivityOrientation(renderer, currentActivity->isReaderActivity());
+      applyActivityOrientation(renderer, *currentActivity);
 
       lock.unlock();  // onEnter may acquire its own lock
       currentActivity->onEnter();
@@ -261,7 +263,7 @@ void ActivityManager::replaceActivity(std::unique_ptr<Activity>&& newActivity) {
   } else {
     // No current activity, safe to launch immediately
     currentActivity = std::move(newActivity);
-    applyActivityOrientation(renderer, currentActivity->isReaderActivity());
+    applyActivityOrientation(renderer, *currentActivity);
     currentActivity->onEnter();
   }
 }
