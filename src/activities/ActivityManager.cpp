@@ -174,6 +174,9 @@ void ActivityManager::loop() {
       } else {
         currentActivity = std::move(stackActivities.back());
         stackActivities.pop_back();
+        // applyActivityOrientation() leaves a landscape reader's orientation alone, so give the
+        // returning screen the orientation it had before the screen on top turned the renderer.
+        renderer.setOrientation(currentActivity->orientationWhenCovered);
         LOG_DBG("ACT", "Popped from activity stack, new size = %zu", stackActivities.size());
         // Handle result if necessary
         if (currentActivity->resultHandler) {
@@ -209,6 +212,7 @@ void ActivityManager::loop() {
         }
       } else if (pendingAction == PendingAction::Push) {
         // Move current activity to stack
+        currentActivity->orientationWhenCovered = renderer.getOrientation();
         stackActivities.push_back(std::move(currentActivity));
         // The parent's header back rect must not route taps on the pushed
         // screen (which may draw no header of its own).

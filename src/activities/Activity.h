@@ -23,6 +23,8 @@ class Activity {
 
   ActivityResultHandler resultHandler;
   ActivityResult result;
+  // Renderer orientation when another screen was pushed over this one; put back when it returns.
+  GfxRenderer::Orientation orientationWhenCovered = GfxRenderer::Orientation::Portrait;
 
  public:
   explicit Activity(std::string name, GfxRenderer& renderer, MappedInputManager& mappedInput)
