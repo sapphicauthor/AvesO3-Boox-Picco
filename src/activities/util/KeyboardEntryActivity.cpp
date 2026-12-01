@@ -542,7 +542,9 @@ void KeyboardEntryActivity::loop() {
   int ty = 0;
 
   size_t touchedCursorPos = 0;
-  if (mappedInput.wasScreenTapped(tx, ty) && cursorPositionFromPoint(tx, ty, touchedCursorPos)) {
+  // A PIN field is a row of dots with no cursor to place.
+  if (inputType != InputType::Pin && mappedInput.wasScreenTapped(tx, ty) &&
+      cursorPositionFromPoint(tx, ty, touchedCursorPos)) {
     cursorPos = std::min(touchedCursorPos, text.length());
     // The masked text field maps taps per byte; snap back to a boundary so
     // the cursor never lands inside a multi-byte character.
@@ -580,7 +582,8 @@ void KeyboardEntryActivity::loop() {
       }
       return;
     }
-    if (result.activeChanged) {
+    // The PIN pad never lights up the touched key, so an onlooker cannot read the digits.
+    if (result.activeChanged && inputType != InputType::Pin) {
       if (highlightShown) {
         // A highlight is already on screen (the finger slid or lifted off): repaint it now.
         highlightPending = false;
@@ -608,8 +611,9 @@ void KeyboardEntryActivity::loop() {
     upLongHandled = false;
   }
 
-  if (upHeld && !upLongHandled && mappedInput.isPressed(MappedInputManager::Button::Up) &&
-      mappedInput.getHeldTime() > LONG_PRESS_MS) {
+  // Cursor mode shows the character under the cursor, so a PIN has none.
+  if (inputType != InputType::Pin && upHeld && !upLongHandled &&
+      mappedInput.isPressed(MappedInputManager::Button::Up) && mappedInput.getHeldTime() > LONG_PRESS_MS) {
     cursorMode = true;
     upLongHandled = true;
     hintVisible = true;
@@ -752,17 +756,28 @@ void KeyboardEntryActivity::loop() {
   }
 }
 
-void KeyboardEntryActivity::render(RenderLock&&) {
-  renderer.clearScreen();
+// A PIN shows one outlined dot per digit, filled black once that digit is typed: no digits, no
+// asterisks, and nothing that tells which keys were pressed.
+void KeyboardEntryActivity::renderPinDots(const int inputStartY, const int lineHeight) {
+  const int slots = maxLength > 0 ? static_cast<int>(maxLength) : 4;
+  const int diameter = lineHeight;
+  const int gap = lineHeight;
+  const int filled = static_cast<int>(text.length());
+  int x = (renderer.getScreenWidth() - (slots * diameter + (slots - 1) * gap)) / 2;
+  for (int i = 0; i < slots; i++, x += diameter + gap) {
+    if (i < filled) {
+      renderer.fillRoundedRect(x, inputStartY, diameter, diameter, diameter / 2, Color::Black);
+    } else {
+      renderer.drawRoundedRect(x, inputStartY, diameter, diameter, 2, diameter / 2, true);
+    }
+  }
+}
 
+// The entry's text with its cursor, password toggle and edit hint; returns the height of the
+// text lines below the first.
+int KeyboardEntryActivity::renderTextField(const int inputStartY, const int lineHeight) {
   const auto pageWidth = renderer.getScreenWidth();
   const auto& metrics = UITheme::getInstance().getMetrics();
-
-  GUI.drawHeader(renderer, Rect{0, metrics.topPadding, pageWidth, metrics.headerHeight}, title.c_str());
-
-  const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
-  const int inputStartY = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing +
-                          metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
   int inputHeight = 0;
 
   std::string displayText = displayTextForCurrentState();
@@ -930,6 +945,26 @@ void KeyboardEntryActivity::render(RenderLock&&) {
       renderer.drawCenteredText(SMALL_FONT_ID, hintY, tr(STR_KB_HINT_EDIT_ENTRY), true);
     }
   }
+  return inputHeight;
+}
+
+void KeyboardEntryActivity::render(RenderLock&&) {
+  renderer.clearScreen();
+
+  const auto pageWidth = renderer.getScreenWidth();
+  const auto& metrics = UITheme::getInstance().getMetrics();
+
+  GUI.drawHeader(renderer, Rect{0, metrics.topPadding, pageWidth, metrics.headerHeight}, title.c_str());
+
+  const int lineHeight = renderer.getLineHeight(UI_12_FONT_ID);
+  const int inputStartY = metrics.topPadding + metrics.headerHeight + metrics.verticalSpacing +
+                          metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
+  int inputHeight = 0;
+  if (inputType == InputType::Pin) {
+    renderPinDots(inputStartY, lineHeight);
+  } else {
+    inputHeight = renderTextField(inputStartY, lineHeight);
+  }
 
   const fui::Rect kbRect = keyboardRect();
 
@@ -1013,7 +1048,8 @@ void KeyboardEntryActivity::render(RenderLock&&) {
   props.modeLabel =
       (symbols || (inputType == InputType::Url && urlPanel)) ? tr(STR_KEY_MODE_ABC) : tr(STR_KEY_MODE_SYMBOLS);
   props.inputMask = static_cast<uint16_t>(fui::InputTouch | fui::InputLongPress);
-  props.selectedIndex = cursorMode ? -1 : static_cast<int16_t>(selectedLogicalIndex());
+  // No PIN key is ever drawn selected: it would give away the key pressed or about to be.
+  props.selectedIndex = (cursorMode || inputType == InputType::Pin) ? -1 : static_cast<int16_t>(selectedLogicalIndex());
   props.labelText.font = fui::GfxRendererTarget::FONT_BODY;
   props.altText.font = fui::GfxRendererTarget::FONT_SMALL;
   props.gap = static_cast<int16_t>(metrics.keyboardKeySpacing);
