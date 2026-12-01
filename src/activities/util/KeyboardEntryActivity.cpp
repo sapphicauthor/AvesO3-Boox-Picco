@@ -961,7 +961,9 @@ void KeyboardEntryActivity::render(RenderLock&&) {
                           metrics.verticalSpacing * 4 + metrics.keyboardVerticalOffset;
   int inputHeight = 0;
   if (inputType == InputType::Pin) {
-    renderPinDots(inputStartY, lineHeight);
+    // The PIN pad's one instruction sits just above the dots, with no tips below them.
+    renderer.drawCenteredText(SMALL_FONT_ID, inputStartY, tr(STR_KB_HINT_PIN_NUMPAD), true);
+    renderPinDots(inputStartY + renderer.getLineHeight(SMALL_FONT_ID) + lineHeight / 2, lineHeight);
   } else {
     inputHeight = renderTextField(inputStartY, lineHeight);
   }
@@ -973,7 +975,9 @@ void KeyboardEntryActivity::render(RenderLock&&) {
   auto drawTip = [&](const char* tip, int y) { renderer.drawCenteredText(SMALL_FONT_ID, y, tip, true); };
 
   int tipCount = 0;
-  if (cursorMode) {
+  if (inputType == InputType::Pin) {
+    tipCount = 0;  // its instruction is drawn above the dots instead
+  } else if (cursorMode) {
     tipCount = 1;
   } else if (urlPanel) {
     tipCount = 1 + (!text.empty() ? 1 : 0);
@@ -999,9 +1003,6 @@ void KeyboardEntryActivity::render(RenderLock&&) {
       if (!text.empty()) {
         drawTip(tr(STR_KB_HINT_CLEAR_TEXT), y);
       }
-    } else if (inputType == InputType::Pin) {
-      drawTip(tr(STR_KB_HINT_PIN_NUMPAD), y);
-      y += tipsLh;
     } else {
       const char* altCharTip;
       if (inputType == InputType::Url) {
