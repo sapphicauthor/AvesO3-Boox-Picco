@@ -6,13 +6,18 @@ as pull requests; documentation commits like this file are not part of them.
 
 ## Unreleased
 
-Tested on the owner's Picco on 2026-11-29.
+Tested on the owner's Picco on 2026-11-29 and 2026-12-01.
 
 ### Picco controls
 - Long-press rotation in the EPUB reader (Long-press Buttons: Orientation Change) turns the page
   once per hold, instead of flipping back and forth until the key is released. (9c4236d8)
 - Each page key steps through all four orientations, one clockwise and one counter-clockwise,
   instead of toggling between two. (ce29aa77)
+- A landscape reader gets its orientation back after the control center or another screen on top
+  closes, so the page is no longer drawn turned and cut off, and the next swipe is read in the
+  reading orientation. (a31789b6)
+- The control center opens from the top of the text in every reading orientation and faces the same
+  way; in landscape its four tiles sit in one row and the sliders span the wide sheet. (48883aad)
 
 ## AvesO3 Picco, first release (2026-11-21)
 

@@ -91,6 +91,11 @@ Auto-sleep after the timeout is unchanged.
 night mode or the reader touch controls. The switch then owns that function: its setting, reader
 menu entry and control-center toggle are hidden or inactive, as in CrossPoint.
 
+**Control center in the reader.** While reading, the control center opens from the top of the
+text in every reading orientation and faces the same way as the page. In landscape its four tiles
+sit in one row and the brightness and warmth sliders span the wide sheet. Closing it returns the
+page exactly as it was.
+
 **Page Touch.** The control-center tile "Page Touch: On/Off" switches only the taps and swipes on the
 book page (Settings → Controls → Touch Reader Controls), for reading with a palm on the glass. The
 rest of the screen keeps responding, so swiping down from the top and tapping the tile again turns it
