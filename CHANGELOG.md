@@ -18,6 +18,10 @@ Tested on the owner's Picco on 2026-11-29 and 2026-12-01.
   reading orientation. (a31789b6)
 - The control center opens from the top of the text in every reading orientation and faces the same
   way; in landscape its four tiles sit in one row and the sliders span the wide sheet. (48883aad)
+- The PIN pad shows four outlined dots that fill in black as digits are typed, instead of
+  asterisks that briefly showed the last digit; no key is ever highlighted (it used to start with
+  "1" filled), and the field has no cursor or cursor mode that could reveal a digit. (bd5288fc)
+  - Its instruction sits above the dots and the "Tips:" block is gone. (7ec90f7e)
 
 ## AvesO3 Picco, first release (2026-11-21)
 

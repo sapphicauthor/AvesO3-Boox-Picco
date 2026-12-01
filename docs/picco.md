@@ -79,7 +79,9 @@ otherwise land at `0xE000`, inside the Picco's NVS.
 
 **Parental PIN lock.** Settings → Controls → Set / Change PIN, then turn on PIN Lock. Boot and
 wake then ask for the 4-digit PIN before continuing to the book or home screen. The 12-key PIN pad
-has extra-tall keys. While the unlock screen is up, global gestures and shortcuts (home swipe,
+has extra-tall keys. For privacy it shows four outlined dots that fill in black as digits are
+typed (never the digits or asterisks), and no key is ever highlighted, not even the one being
+touched. While the unlock screen is up, global gestures and shortcuts (home swipe,
 control center, power-button shortcuts) are ignored.
 
 **Privacy on sleep.** Putting the Picco to sleep with the power button first wipes the screen
